@@ -30,6 +30,13 @@ module.exports = {
             "process.env.WORKLOAD_VERSION": JSON.stringify(process.env.WORKLOAD_VERSION),
             "process.env.LOG_LEVEL": JSON.stringify(process.env.LOG_LEVEL),
             "process.env.ENABLE_PLAYGROUND": JSON.stringify(process.env.ENABLE_PLAYGROUND || 'false'),
+            // ITGC Analysis Launcher runtime configuration
+            "process.env.FABRIC_WORKSPACE_ID": JSON.stringify(process.env.FABRIC_WORKSPACE_ID),
+            "process.env.ITGC_ORCHESTRATOR_NOTEBOOK_ID": JSON.stringify(process.env.ITGC_ORCHESTRATOR_NOTEBOOK_ID),
+            "process.env.SP_SITE_ID": JSON.stringify(process.env.SP_SITE_ID),
+            "process.env.BDO_OPERATORS_GROUP_ID": JSON.stringify(process.env.BDO_OPERATORS_GROUP_ID),
+            "process.env.TEAMS_WEBHOOK_URL": JSON.stringify(process.env.TEAMS_WEBHOOK_URL),
+            "process.env.DATASET_ID": JSON.stringify(process.env.DATASET_ID),
         }),
         new Webpack.ProvidePlugin({
             process: 'process/browser.js',

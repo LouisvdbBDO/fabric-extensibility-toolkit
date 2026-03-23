@@ -89,6 +89,9 @@ if ($HostingType -eq "FERemote") {
         }
         spa = @{
             redirectUris = @(
+                "http://127.0.0.1:60006"
+                "http://localhost:60006"
+                "http://127.0.0.1:60006/close"
                 $redirectUri
                 "https://app.powerbi.com/workloadSignIn/$TenantId/$WorkloadName"
                 "https://app.fabric.microsoft.com/workloadSignIn/$TenantId/$WorkloadName"

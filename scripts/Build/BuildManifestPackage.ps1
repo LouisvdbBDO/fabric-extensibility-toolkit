@@ -38,6 +38,8 @@ $outputDir = Join-Path $PSScriptRoot "..\..\build\Manifest\"
 
 Write-Host "Using temporary directory: $tempPath"
 New-Item -ItemType Directory -Path $tempPath -Force | Out-Null
+New-Item -ItemType Directory -Path $outputDir -Force | Out-Null
+$outputDir = (Resolve-Path $outputDir).Path
 
 
 Write-Host "Copying template files from $templatePath to $tempPath"
@@ -59,15 +61,15 @@ if (Test-Path $itemsPath) {
     # Parse ITEM_NAMES from environment variables (comma-separated list)
     $configuredItems = @()
     if ($envVars.ContainsKey('ITEM_NAMES')) {
-        $configuredItems = $envVars['ITEM_NAMES'] -split ',' | ForEach-Object { 
-            $itemName = $_.Trim()
-            # Add "Item" suffix to match folder naming convention
+        $configuredNames = $envVars['ITEM_NAMES'] -split ',' | ForEach-Object { $_.Trim() } | Where-Object { -not [string]::IsNullOrWhiteSpace($_) }
+        foreach ($itemName in $configuredNames) {
+            $configuredItems += $itemName
             if (-not $itemName.EndsWith('Item')) {
-                $itemName = $itemName + 'Item'
+                $configuredItems += ($itemName + 'Item')
             }
-            $itemName
         }
-        Write-Host "Configured items from ITEM_NAMES: $($configuredItems -join ', ')"
+        $configuredItems = $configuredItems | Select-Object -Unique
+        Write-Host "Configured item folders from ITEM_NAMES: $($configuredItems -join ', ')"
     } else {
         Write-Warning "ITEM_NAMES not found in environment variables. No items will be processed."
     }
@@ -114,23 +116,29 @@ foreach ($file in $filesToProcess) {
     $content = Get-Content $file.FullName -Raw -Encoding UTF8
     $originalContent = $content
     
-    # Replace environment variables with actual values
-    foreach ($key in $envVars.Keys) {
-        $placeholder = "{{$key}}"
-        if ($content -match [regex]::Escape($placeholder)) {
-            $content = $content -replace [regex]::Escape($placeholder), $envVars[$key]
-            Write-Host "  Replaced $placeholder with $($envVars[$key]) in $($file.Name)"
+    # Single-pass replacement: match all {{KEY}} tokens and substitute from envVars.
+    $content = [regex]::Replace($content, '\{\{(\w+)\}\}', {
+        param($match)
+        $key = $match.Groups[1].Value
+        # Keep MANIFEST_FOLDER unchanged in nuspec files to avoid path issues.
+        if ($key -eq 'MANIFEST_FOLDER' -and $file.Extension -eq '.nuspec') {
+            return $match.Value
         }
-    }
-    
-    # Additional common placeholders that might use different naming
-    $content = $content -replace '\{\{WORKLOAD_ID\}\}', $envVars['WORKLOAD_NAME']
-    
-    # Replace MANIFEST_FOLDER with the current temp manifest folder path
-    if ($content -match [regex]::Escape('{{MANIFEST_FOLDER}}')) {
-        $content = $content -replace '\{\{MANIFEST_FOLDER\}\}', $tempPath
-        Write-Host "  Replaced {{MANIFEST_FOLDER}} with $tempPath in $($file.Name)"
-    }
+        if ($key -eq 'MANIFEST_FOLDER') {
+            Write-Host "  Replaced {{MANIFEST_FOLDER}} with $tempPath in $($file.Name)"
+            return $tempPath
+        }
+        # WORKLOAD_ID is an alias for WORKLOAD_NAME
+        if ($key -eq 'WORKLOAD_ID' -and $envVars.ContainsKey('WORKLOAD_NAME')) {
+            Write-Host "  Replaced {{WORKLOAD_ID}} with $($envVars['WORKLOAD_NAME']) in $($file.Name)"
+            return $envVars['WORKLOAD_NAME']
+        }
+        if ($envVars.ContainsKey($key)) {
+            Write-Host "  Replaced {{$key}} with $($envVars[$key]) in $($file.Name)"
+            return $envVars[$key]
+        }
+        return $match.Value  # leave unknown tokens untouched
+    })
     
     # Only write if content changed
     if ($content -ne $originalContent) {
@@ -162,7 +170,8 @@ if($ValidateFiles -eq $true) {
 # Build the current nuget package
 ################################################
 $nugetPath = Join-Path $PSScriptRoot "..\..\Workload\node_modules\nuget-bin\nuget.exe"
-$nuspecPath = Join-Path $tempPath "\ManifestPackage.nuspec"
+$nuspecPath = Join-Path $tempPath "ManifestPackage.nuspec"
+$nuspecPath = (Resolve-Path $nuspecPath).Path
 
 
 
@@ -179,13 +188,25 @@ if (-not (Test-Path $nugetPath)) {
     }
 }
 
-if($IsWindows){
+$nugetPath = (Resolve-Path $nugetPath).Path
+
+# $IsWindows is not available in all PowerShell hosts; detect OS explicitly.
+$isWindowsOs = [System.Runtime.InteropServices.RuntimeInformation]::IsOSPlatform(
+    [System.Runtime.InteropServices.OSPlatform]::Windows
+)
+
+if($isWindowsOs){
     & $nugetPath pack $nuspecPath -OutputDirectory $outputDir -Verbosity detailed
 } else {
     # On Mac and Linux, we need to use mono to run the script
     # alternatively, we could use dotnet tool if available
     # nuget pack $nuspecFile -OutputDirectory $outputDir -Verbosity detailed 2>&1   
     mono $nugetPath pack $nuspecPath -OutputDirectory $outputDir -Verbosity detailed
+}
+
+if ($LASTEXITCODE -ne 0) {
+    Write-Error "NuGet pack failed with exit code $LASTEXITCODE. Manifest package was not generated."
+    exit $LASTEXITCODE
 }
 
 Write-Host "✅ Created the new ManifestPackage in $outputDir." -ForegroundColor Blue

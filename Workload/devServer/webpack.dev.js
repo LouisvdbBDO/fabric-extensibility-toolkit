@@ -8,12 +8,14 @@ const { registerDevServerApis, registerDevServerComponents } = require('.'); // 
 // making sure the dev configuration is set correctly!
 // TODO: once we use the manifest for publishing we can remove this.
 process.env.DEV_AAD_CONFIG_FE_APPID = process.env.FRONTEND_APPID;
+process.env.DEV_AAD_CONFIG_FE_TENANT_ID = process.env.FRONTEND_TENANT_ID || "";
 process.env.DEV_AAD_CONFIG_BE_APPID = process.env.BACKEND_APPID;
 process.env.DEV_AAD_CONFIG_BE_AUDIENCE= ""
 
 
 console.log('********************   Development Configuration   *******************');
 console.log('process.env.DEV_AAD_CONFIG_FE_APPID: ' + process.env.DEV_AAD_CONFIG_FE_APPID);
+console.log('process.env.DEV_AAD_CONFIG_FE_TENANT_ID: ' + process.env.DEV_AAD_CONFIG_FE_TENANT_ID);
 console.log('process.env.DEV_AAD_CONFIG_BE_APPID: ' + process.env.DEV_AAD_CONFIG_BE_APPID);
 console.log('process.env.DEV_AAD_CONFIG_BE_AUDIENCE: ' + process.env.DEV_AAD_CONFIG_BE_AUDIENCE);
 console.log('*********************************************************************');
@@ -30,8 +32,16 @@ module.exports = merge(baseConfig, {
     plugins: [
         new Webpack.DefinePlugin({
             "process.env.DEV_AAD_CONFIG_FE_APPID": JSON.stringify(process.env.DEV_AAD_CONFIG_FE_APPID),
+            "process.env.DEV_AAD_CONFIG_FE_TENANT_ID": JSON.stringify(process.env.DEV_AAD_CONFIG_FE_TENANT_ID),
             "process.env.DEV_AAD_CONFIG_BE_APPID": JSON.stringify(process.env.DEV_AAD_CONFIG_BE_APPID),
             "process.env.DEV_AAD_CONFIG_BE_AUDIENCE": JSON.stringify(process.env.DEV_AAD_CONFIG_BE_AUDIENCE),
+            // ITGC Analysis Launcher runtime configuration
+            "process.env.FABRIC_WORKSPACE_ID": JSON.stringify(process.env.FABRIC_WORKSPACE_ID),
+            "process.env.ITGC_ORCHESTRATOR_NOTEBOOK_ID": JSON.stringify(process.env.ITGC_ORCHESTRATOR_NOTEBOOK_ID),
+            "process.env.SP_SITE_ID": JSON.stringify(process.env.SP_SITE_ID),
+            "process.env.BDO_OPERATORS_GROUP_ID": JSON.stringify(process.env.BDO_OPERATORS_GROUP_ID),
+            "process.env.TEAMS_WEBHOOK_URL": JSON.stringify(process.env.TEAMS_WEBHOOK_URL),
+            "process.env.DATASET_ID": JSON.stringify(process.env.DATASET_ID),
         }),
     ],
     devServer: {

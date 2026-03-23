@@ -54,6 +54,8 @@ param (
     # The Entra Application ID for the frontend
     # If not provided, the user will be prompted to enter it or create a new one.
     [String]$FrontendAppId = "00000000-0000-0000-0000-000000000000",
+    # The Entra tenant ID for frontend authentication (optional but recommended for dev auth validation)
+    [String]$FrontendTenantId = "",
     # Not used in the current setup, but can be used for future backend app configurations
     # If not provided, it will default to an empty string.
     [String]$BackendAppId,
@@ -107,8 +109,11 @@ if ([string]::IsNullOrWhiteSpace($FrontendAppId) -or $FrontendAppId -eq "0000000
             if (Test-Path $createDevAppScript) { 
                 $TenantId = Read-Host "Provide your Entra Tenant Id"             
                 $FrontendAppId = & $createDevAppScript -HostingType $HostingType -WorkloadName $WorkloadName -ApplicationName $WorkloadName -TenantId $TenantId
+                if ([string]::IsNullOrWhiteSpace($FrontendTenantId)) {
+                    $FrontendTenantId = $TenantId
+                }
             } else {
-                Write-Error "SetupDevGateway.ps1 not found at $setupDevGatewayScript"
+                Write-Error "CreateDevAADApp.ps1 not found at $createDevAppScript"
                 exit 1
             } 
         } else {
@@ -181,13 +186,14 @@ $placeholders = @{
     "{{WORKLOAD_NAME}}" = $WorkloadName
     "{{ITEM_NAMES}}" = $itemNames
     "{{FRONTEND_APPID}}" = $FrontendAppId
+    "{{FRONTEND_TENANT_ID}}" = $FrontendTenantId
     "{{BACKEND_APPID}}" = $BackendAppId
 }
 
 # Environment-specific configurations
 $environments = @{
     "dev" = @{
-        "{{FRONTEND_URL}}" = "http://localhost:60006/"
+        "{{FRONTEND_URL}}" = "http://127.0.0.1:60006"
         "{{LOG_LEVEL}}" = "debug"
         "{{ENVIRONMENT_DISPLAY_NAME_SUFFIX}}" = "-dev"
     }
@@ -291,7 +297,7 @@ if (Test-Path $startDevEnviromentScript) {
 ###############################################################################
 $startBuildManifestPackageScript = Join-Path $PSScriptRoot "..\Build\BuildManifestPackage.ps1"
 if (Test-Path $startBuildManifestPackageScript) {
-     & $startBuildManifestPackageScript -ValidateFiles $True -Environment "dev" -Force $Force
+    & $startBuildManifestPackageScript -ValidateFiles $True -Environment "dev"
 } else {
     Write-Host "BuildManifestPackage.ps1 not found at $startBuildManifestPackageScript"
 }

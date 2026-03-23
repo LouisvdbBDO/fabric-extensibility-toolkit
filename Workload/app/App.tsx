@@ -3,6 +3,7 @@ import { Route, Router, Switch } from "react-router-dom";
 import { History } from "history";
 import { WorkloadClientAPI } from "@ms-fabric/workload-client";
 import { HelloWorldItemEditor} from "./items/HelloWorldItem";
+import { ItgcAnalysisLauncherEditor } from "./items/ItgcAnalysisLauncher";
 import { ConditionalPlaygroundRoutes } from "./playground/ConditionalPlaygroundRoutes";
 
 /*
@@ -47,6 +48,19 @@ export function App({ history, workloadClient }: AppProps) {
             <Route path="/HelloWorldItem-editor/:itemObjectId">
                 <HelloWorldItemEditor
                     workloadClient={workloadClient} data-testid="HelloWorldItem-editor" />
+            </Route>
+
+            {/* Routings for the ITGC Analysis Launcher editor */}
+            <Route path="/ItgcAnalysisLauncher-editor/:itemObjectId">
+                <ItgcAnalysisLauncherEditor
+                    workloadClient={workloadClient}
+                    data-testid="ItgcAnalysisLauncher-editor" />
+            </Route>
+
+            <Route path="/ItgcAnalysisLauncherItem-editor/:itemObjectId">
+                <ItgcAnalysisLauncherEditor
+                    workloadClient={workloadClient}
+                    data-testid="ItgcAnalysisLauncherItem-editor" />
             </Route>
 
             {/* Conditionally loaded playground routes (only in development) */}

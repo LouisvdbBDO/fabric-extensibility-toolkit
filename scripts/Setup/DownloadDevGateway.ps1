@@ -11,23 +11,23 @@ $toolsDir = Join-Path $PSScriptRoot "..\..\tools" # Replace with your desired fo
 $devGatewayDir = Join-Path $toolsDir "DevGateway"
 $downloadDevGateway = $true
 if((Test-Path $devGatewayDir) -and !$Force) {
-    $downloadDevGateway = $downloadDevGateway = Read-Host "DevGateway available, do you want to download the latest version? (y/n)"
-    $downloadDevGateway = $downloadDevGateway -eq 'y'
+    $downloadPrompt = Read-Host "DevGateway available, do you want to download the latest version? (y/n)"
+    $downloadDevGateway = ($downloadPrompt -eq 'y' -or $downloadPrompt -eq 'Y')
 }
-if ($downloadDevGateway -eq "y") {
+if ($downloadDevGateway -eq $true -or $downloadDevGateway -eq "y") {
     $DEV_GATEWAY_DOWNLOAD_URL = "https://download.microsoft.com/download/c/4/a/c4a0a569-87cd-4633-a81e-26ef3d4266df/DevGateway.zip"
-    Write-Host "📥 Downloading DevGateway..."       
+    Write-Host "Downloading DevGateway..."
     try {
-        if ($IsWindows) {
+        if (($null -ne $IsWindows -and $IsWindows) -or $env:OS -eq "Windows_NT") {
             $tempDir = $env:TEMP
-        } elseif($IsLinux) {
+        } elseif (($null -ne $IsLinux -and $IsLinux) -or $PSVersionTable.Platform -eq "Unix") {
             $tempDir = "/tmp"
-        } elseif($IsMacOS) {
+        } elseif (($null -ne $IsMacOS -and $IsMacOS) -or $PSVersionTable.Platform -eq "MacOSX") {
             # On macOS, TMPDIR is usually set to /tmp
             # but we can also use $env:TMPDIR
             $tempDir = $env:TMPDIR
         } else {        
-            Write-Host "❌ Unsupported operating system. Exiting."
+            Write-Host "Unsupported operating system. Exiting."
             exit 1
         }
         # Example usage:
@@ -41,13 +41,13 @@ if ($downloadDevGateway -eq "y") {
         Expand-Archive -Path $tempZipPath -DestinationPath $devGatewayDir -Force
         # Remove the temporary ZIP file
         Remove-Item $tempZipPath
-        Write-Host "✅ DevGateway downloaded and extracted to $devGatewayDir"
+        Write-Host "DevGateway downloaded and extracted to $devGatewayDir"
     }
     catch {
-        Write-Host "❌ Failed to download or extract DevGateway: $_"
+        Write-Host "Failed to download or extract DevGateway: $_"
         exit 1
     }
 }
 else {
-    Write-Host "⏭️ Skipping DevGateway download."
+    Write-Host "Skipping DevGateway download."
 }

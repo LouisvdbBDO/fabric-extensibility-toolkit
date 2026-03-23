@@ -1,0 +1,31 @@
+{
+  "name": "ItgcAnalysisLauncher",
+  "version": "1.100",
+  "displayName": "ItgcAnalysisLauncher_DisplayName",
+  "displayNamePlural": "ItgcAnalysisLauncher_DisplayName_Plural",
+  "editor": {
+    "path": "/ItgcAnalysisLauncherItem-editor"
+  },
+  "icon": {
+    "name": "assets/images/Workload_Icon.png"
+  },
+  "activeIcon": {
+    "name": "assets/images/Workload_Icon.png"
+  },
+  "contextMenuItems": [],
+  "quickActionItems": [],
+  "supportedInMonitoringHub": true,
+  "supportedInDatahubL1": true,
+  "itemJobActionConfig": {},
+  "editorTab": {
+    "onDeactivate": "item.tab.onDeactivate",
+    "canDeactivate": "item.tab.canDeactivate",
+    "canDestroy": "item.tab.canDestroy",
+    "onDestroy": "item.tab.onDestroy",
+    "onDelete": "item.tab.onDelete"
+  },
+  "createItemDialogConfig": {
+    "onCreationFailure": { "action": "item.onCreationFailure" },
+    "onCreationSuccess": { "action": "item.onCreationSuccess" }
+  }
+}

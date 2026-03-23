@@ -118,6 +118,65 @@ Key highlights:
 
 For complete documentation, examples, and implementation guides, see the [Components Documentation](./docs/components/README.md).
 
+### ITGC Analysis Launcher - Current Development Workflow
+
+This repository is currently using the CloudFrontend workload model with the local inner loop:
+
+1. Start local frontend on `http://127.0.0.1:60006/`
+2. Start DevGateway to register the workload in Fabric developer mode
+3. Launch the item natively in Fabric while UI is served from local machine
+
+The ITGC runtime relies on the following notebooks in the target Fabric workspace:
+
+1. Upload notebook sources:
+  - `notebooks/orchestratorNotebook.py` as the orchestrator notebook
+  - `00_ITGC_Imports` notebook (imports + input loading)
+  - `01_ITGC_Calculations` notebook (analysis execution)
+2. Capture notebook Item IDs in Fabric and place them in environment files.
+
+Environment files used by this project:
+
+- `Workload/.env.dev` for local developer mode
+- `Workload/.env.test` for packaged test deployment
+- `Workload/.env.prod` for CI/CD hosted deployment
+
+Critical ITGC environment variables:
+
+- `FABRIC_WORKSPACE_ID`
+- `ITGC_ORCHESTRATOR_NOTEBOOK_ID`
+- `ITGC_IMPORTS_NOTEBOOK_ID`
+- `ITGC_CALC_NOTEBOOK_ID`
+- `LAKEHOUSE_PATH`
+- `CLIENT_SHAREPOINT_FOLDER`
+- `SP_SITE_ID`
+- `FRONTEND_URL`
+- `FRONTEND_APPID`
+
+Path strategy currently used to protect the original project data:
+
+- Keep rulebook and shared templates on the original read-only location
+- Use dev `CLIENT_SHAREPOINT_FOLDER` for client input/output files
+- Use dev `LAKEHOUSE_PATH` for table writes and runtime output
+- Orchestrator passes `CLIENT_SHAREPOINT_FOLDER` and `LAKEHOUSE_PATH` to child notebooks
+
+Developer-mode commands:
+
+- `scripts/Setup/SetupDevEnvironment.ps1 -DevWorkspaceId <workspace-guid> -Force $true`
+- `scripts/Run/StartDevServer.ps1`
+- `scripts/Run/StartDevGateway.ps1 -InteractiveLogin $true`
+
+If DevGateway returns `FeatureNotAvailable (403)`, tenant-level developer features are not enabled in Fabric Admin portal.
+
+### ITGC Work Log
+
+Project activity is tracked in `docs/WORK_LOG.md`.
+Add a new dated entry whenever you change scripts, notebook behavior, environment configuration, or deployment flow.
+
+You can append entries with:
+
+- `scripts/Run/AddWorkLogEntry.ps1 -SessionTitle "Dev update" -Completed "Updated env vars" -NextActions "Re-run DevGateway"`
+- Add `-DryRun` first to preview the generated log block.
+
 ### Setting things up
 
 To set things up follow the [Setup Guide](./docs/Project_Setup.md)

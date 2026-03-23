@@ -64,6 +64,9 @@ router.get('/manifests_new/metadata', rateLimit, (req, res) => {
     url: "http://127.0.0.1:60006",
     devAADFEAppConfig: {
       appId: process.env.DEV_AAD_CONFIG_FE_APPID,
+      ...(process.env.DEV_AAD_CONFIG_FE_TENANT_ID
+        ? { tenantId: process.env.DEV_AAD_CONFIG_FE_TENANT_ID }
+        : {}),
     },
     //If you enable Sandbox Relaxation, make sure to also enable it in the manifest package and vica versa.
     devSandboxRelaxation: false

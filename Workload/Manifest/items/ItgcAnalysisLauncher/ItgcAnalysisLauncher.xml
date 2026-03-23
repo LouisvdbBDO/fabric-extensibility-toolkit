@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='utf-8'?>
+<ItemManifestConfiguration SchemaVersion="2.0.0">
+  <!--
+    ItgcAnalysisLauncher – item manifest.
+    Registers the item type "ItgcAnalysisLauncher" under Category="Data"
+    so it appears in the Fabric new-item gallery.
+  -->
+  <Item TypeName="{{WORKLOAD_NAME}}.ItgcAnalysisLauncher" Category="Data">
+    <Workload WorkloadName="{{WORKLOAD_NAME}}" />
+  </Item>
+</ItemManifestConfiguration>

@@ -8,8 +8,19 @@
 ################################################
 Write-Host ""
 Write-Host "Starting the DevServer ..."
-$devServerdDir = Join-Path $PSScriptRoot "..\..\Workload\devServer"
-Push-Location $devServerdDir
+$workloadDir = Join-Path $PSScriptRoot "..\..\Workload"
+
+if (-not (Test-Path $workloadDir)) {
+    Write-Error "Workload directory not found: $workloadDir"
+    exit 1
+}
+
+if (-not (Get-Command npm -ErrorAction SilentlyContinue)) {
+    Write-Error "npm is not available in PATH. Install Node.js and reopen the terminal."
+    exit 1
+}
+
+Push-Location $workloadDir
 try {
     # If running in Codespaces, use the low memory version by default to prevent OOM errors
     if ($env:CODESPACES -eq "true") {

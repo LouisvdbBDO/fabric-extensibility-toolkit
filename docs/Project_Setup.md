@@ -53,7 +53,7 @@ Start the workload in development mode:
 3. Run [StartDevGateway.ps1](../scripts/Run/StartDevGateway.ps1) to register your local development instance with Fabric Backend
 4. Navigate to the Fabric portal. Head to the Admin Portal settings and enable the following tenant settings
 5. Navigate to the Fabric Developer Settings and enable the Fabric Developer Mode
-
+ 
 You are ready to create your first Hello World Item in Fabric.
 
 ## Test the workload

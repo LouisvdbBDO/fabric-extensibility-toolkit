@@ -7,7 +7,10 @@
     "Workload_Hub_GetStarted_1_Title": "Title1",    
     "Workload_Hub_GetStarted_1_Sub_Title": "SubTitle1",
     "Workload_Hub_GetStarted_1_Description": "Card1 description",
+    "ItgcAnalysisLauncher_DisplayName": "ITGC Analysis Launcher",
+    "ItgcAnalysisLauncher_DisplayName_Plural": "ITGC Analysis Launchers",
+    "ItgcAnalysisLauncher_Description": "Launches ITGC analyses and orchestrates notebook execution.",
     "HelloWorldItem_DisplayName": "Hello World",
-    "HelloWorldItem_DisplayName_Plural": "Hello Worlds",
+    "HelloWorldItem_DisplayName_Plural": "Hello World Items",
     "HelloWorldItem_Description": "A Hello World Item to start your Dev Experience"
 }

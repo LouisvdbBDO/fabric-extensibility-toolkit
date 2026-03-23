@@ -11,10 +11,8 @@
   </metadata>
   <files>
     <!-- Include the XML and FE files -->
-    <file src="{{MANIFEST_FOLDER}}\*.xml" target="BE" />
-    <file src="{{MANIFEST_FOLDER}}\*.json" target="FE" />
-    <file src="{{MANIFEST_FOLDER}}\assets\**" target="FE\assets" />
-    <!-- TODO will be added once schemas are allowed -->
-    <!-- file src="{{MANIFEST_FOLDER}}\items\**" target="items" / -->
+    <file src="*.xml" target="BE" />
+    <file src="*.json" target="FE" />
+    <file src="assets\**" target="FE\assets" />
   </files>
 </package>
